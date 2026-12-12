@@ -178,6 +178,26 @@ func Example_getChicagoWeatherStations() {
 	// Success!
 }
 
+func Example_getChicagoLatestObservation() {
+
+	// Cleanup global state before each example
+	beforeEachExample()
+
+	// Get the latest observation for Chicago Midway Airport by station ID.
+	// Station IDs for a given lat/lon can be found using noaa.Stations()
+	observation, err := noaa.LatestObservation("KMDW")
+	if err != nil {
+		fmt.Printf("Error getting the observation: %v", err)
+		return
+	}
+	log.Printf("%s at %s ... %s, %.1f (%s)\n", observation.StationName, observation.Timestamp, observation.TextDescription, observation.Temperature.Value, observation.Temperature.UnitCode)
+
+	fmt.Println("Success!")
+
+	// Output:
+	// Success!
+}
+
 func ExampleSetClient() {
 
 	// Cleanup global state before each example

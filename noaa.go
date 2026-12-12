@@ -49,6 +49,30 @@ func Stations(lat string, lon string) (stations *StationsResponse, err error) {
 	return
 }
 
+// Observations returns the most recent observations recorded by a single
+// observation station identified by ID. Station IDs can be found using
+// Stations. Observation values are always reported in SI units by the
+// api, regardless of SetUnits. See: QuantitativeValue.UnitCode.
+// For example, https://api.weather.gov/stations/KMDW/observations (Chicago)
+func Observations(stationID string) (observations *ObservationsResponse, err error) {
+	err = decode(config.endpointObservations(stationID), &observations)
+	if err != nil {
+		return nil, err
+	}
+	return
+}
+
+// LatestObservation returns the latest observation recorded by a single
+// observation station identified by ID. See: Observations.
+// For example, https://api.weather.gov/stations/KMDW/observations/latest (Chicago)
+func LatestObservation(stationID string) (observation *ObservationResponse, err error) {
+	err = decode(config.endpointLatestObservation(stationID), &observation)
+	if err != nil {
+		return nil, err
+	}
+	return
+}
+
 // Forecast returns an array of forecast observations (14 periods and 2/day max)
 func Forecast(lat string, lon string) (forecast *ForecastResponse, err error) {
 	point, err := Points(lat, lon)

@@ -108,6 +108,27 @@ func TestChicagoHourly(t *testing.T) {
 	}
 }
 
+func TestChicagoObservations(t *testing.T) {
+	observations, err := noaa.Observations("KMDW")
+	if err != nil || observations == nil {
+		t.Error("noaa.Observations(\"KMDW\") should return valid data for Chicago.")
+		return
+	}
+	if len(observations.Observations) == 0 {
+		t.Error("expected at least one observation")
+	}
+}
+
+func TestChicagoLatestObservation(t *testing.T) {
+	observation, err := noaa.LatestObservation("KMDW")
+	if observation != nil && err == nil {
+		if observation.StationID == "KMDW" {
+			return
+		}
+	}
+	t.Error("noaa.LatestObservation(\"KMDW\") should return valid data for Chicago.")
+}
+
 func TestSetClient(t *testing.T) {
 	// Intentionally create a client with an absurd timeout value.
 	client := &http.Client{
