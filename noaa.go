@@ -3,7 +3,12 @@
 // by the National Weather Service, an agency of the United States.
 package noaa
 
-import "fmt"
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+	"time"
+)
 
 // Cache used for point lookup to save some HTTP round trips
 // key is expected to be PointsResponse.ID
@@ -49,13 +54,56 @@ func Stations(lat string, lon string) (stations *StationsResponse, err error) {
 	return
 }
 
+// ObservationsOption sets an optional query parameter for Observations.
+// See: WithLimit, WithStart and WithEnd.
+type ObservationsOption func(params url.Values)
+
+// WithLimit sets the maximum number of observations to return. The newest
+// observations are kept. The api returns an error unless limit is 1 to 500.
+func WithLimit(limit int) ObservationsOption {
+	return func(params url.Values) {
+		params.Set("limit", strconv.Itoa(limit))
+	}
+}
+
+// WithStart excludes observations recorded before start.
+func WithStart(start time.Time) ObservationsOption {
+	return func(params url.Values) {
+		params.Set("start", start.UTC().Format(time.RFC3339))
+	}
+}
+
+// WithEnd excludes observations recorded at or after end. The api returns an
+// empty list, not an error, if end is before the start set using WithStart.
+func WithEnd(end time.Time) ObservationsOption {
+	return func(params url.Values) {
+		params.Set("end", end.UTC().Format(time.RFC3339))
+	}
+}
+
+// Returns the query string for the given options or "" if there are none.
+func getObservationsQueryParams(options []ObservationsOption) string {
+	params := url.Values{}
+	for _, option := range options {
+		option(params)
+	}
+	if len(params) == 0 {
+		return ""
+	}
+	return "?" + params.Encode()
+}
+
 // Observations returns the most recent observations recorded by a single
-// observation station identified by ID. Station IDs can be found using
-// Stations. Observation values are always reported in SI units by the
-// api, regardless of SetUnits. See: QuantitativeValue.UnitCode.
+// observation station identified by ID, newest first (500 max). Stations
+// returns station URLs, and the station ID is the last segment of the URL.
+// For example, the ID for https://api.weather.gov/stations/KMDW is KMDW.
+// An unknown station ID may return an empty list instead of an error.
+// Results can optionally be narrowed using WithLimit, WithStart and WithEnd.
+// Observation values are always reported in SI units by the api, regardless
+// of SetUnits. See: QuantitativeValue.UnitCode.
 // For example, https://api.weather.gov/stations/KMDW/observations (Chicago)
-func Observations(stationID string) (observations *ObservationsResponse, err error) {
-	err = decode(config.endpointObservations(stationID), &observations)
+func Observations(stationID string, options ...ObservationsOption) (observations *ObservationsResponse, err error) {
+	err = decode(config.endpointObservations(stationID)+getObservationsQueryParams(options), &observations)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +111,8 @@ func Observations(stationID string) (observations *ObservationsResponse, err err
 }
 
 // LatestObservation returns the latest observation recorded by a single
-// observation station identified by ID. See: Observations.
+// observation station identified by ID. An unknown station ID returns an
+// error. See: Observations.
 // For example, https://api.weather.gov/stations/KMDW/observations/latest (Chicago)
 func LatestObservation(stationID string) (observation *ObservationResponse, err error) {
 	err = decode(config.endpointLatestObservation(stationID), &observation)
