@@ -109,13 +109,41 @@ func TestChicagoHourly(t *testing.T) {
 }
 
 func TestChicagoObservations(t *testing.T) {
-	observations, err := noaa.Observations("KMDW")
+	observations, err := noaa.Observations("KMDW", noaa.WithLimit(10))
 	if err != nil || observations == nil {
 		t.Error("noaa.Observations(\"KMDW\") should return valid data for Chicago.")
 		return
 	}
 	if len(observations.Observations) == 0 {
 		t.Error("expected at least one observation")
+	}
+	if len(observations.Observations) > 10 {
+		t.Errorf("expected at most 10 observations, got %d", len(observations.Observations))
+	}
+}
+
+func TestChicagoObservationsTimeRange(t *testing.T) {
+	// Use a short range so that fewer than 10 observations are expected. Otherwise
+	// the limit could hide a start time that was ignored.
+	end := time.Now().Add(-24 * time.Hour).Truncate(time.Second)
+	start := end.Add(-1 * time.Hour)
+	observations, err := noaa.Observations("KMDW", noaa.WithStart(start), noaa.WithEnd(end), noaa.WithLimit(10))
+	if err != nil || observations == nil {
+		t.Error("noaa.Observations(\"KMDW\") should return valid data for Chicago for a time range.")
+		return
+	}
+	if len(observations.Observations) == 0 {
+		t.Error("expected at least one observation")
+	}
+	for _, observation := range observations.Observations {
+		timestamp, err := time.Parse(time.RFC3339, observation.Timestamp)
+		if err != nil {
+			t.Errorf("expected a valid timestamp: %s", err)
+			continue
+		}
+		if timestamp.Before(start) || !timestamp.Before(end) {
+			t.Errorf("expected an observation from %s up to %s, got %s", start, end, timestamp)
+		}
 	}
 }
 

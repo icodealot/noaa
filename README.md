@@ -38,8 +38,11 @@ noaa.HourlyForecast(lat string, long string) (forecast *HourlyForecastResponse, 
 ```
 
 ```go
-noaa.Observations(stationID string) (observations *ObservationsResponse, err error) {
+noaa.Observations(stationID string, options ...ObservationsOption) (observations *ObservationsResponse, err error) {
 ```
+
+`Observations` accepts any combination of `noaa.WithLimit(limit int)`, `noaa.WithStart(start time.Time)`
+and `noaa.WithEnd(end time.Time)`. All of them are optional.
 
 ```go
 noaa.LatestObservation(stationID string) (observation *ObservationResponse, err error) {

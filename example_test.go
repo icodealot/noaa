@@ -178,13 +178,36 @@ func Example_getChicagoWeatherStations() {
 	// Success!
 }
 
+func Example_getChicagoObservations() {
+
+	// Cleanup global state before each example
+	beforeEachExample()
+
+	// Get up to 10 observations from the last 6 hours for Chicago Midway Airport.
+	// All options are optional. See also: noaa.WithEnd()
+	response, err := noaa.Observations("KMDW", noaa.WithStart(time.Now().Add(-6*time.Hour)), noaa.WithLimit(10))
+	if err != nil {
+		fmt.Printf("Error getting the observations: %v", err)
+		return
+	}
+	for _, observation := range response.Observations {
+		log.Printf("at %s ... it was %.1f (%s)\n", observation.Timestamp, observation.Temperature.Value, observation.Temperature.UnitCode)
+	}
+
+	fmt.Println("Success!")
+
+	// Output:
+	// Success!
+}
+
 func Example_getChicagoLatestObservation() {
 
 	// Cleanup global state before each example
 	beforeEachExample()
 
 	// Get the latest observation for Chicago Midway Airport by station ID.
-	// Station IDs for a given lat/lon can be found using noaa.Stations()
+	// noaa.Stations() returns station URLs for a given lat/lon. The station ID
+	// is the last segment of the URL, e.g. https://api.weather.gov/stations/KMDW
 	observation, err := noaa.LatestObservation("KMDW")
 	if err != nil {
 		fmt.Printf("Error getting the observation: %v", err)
