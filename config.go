@@ -35,8 +35,10 @@ type Config struct {
 }
 
 const (
-	templateEndpointOffices = "%s/offices/%s"   // base url, office id
-	templateEndpointPoints  = "%s/points/%s,%s" // base url, lat, lon
+	templateEndpointOffices           = "%s/offices/%s"                      // base url, office id
+	templateEndpointPoints            = "%s/points/%s,%s"                    // base url, lat, lon
+	templateEndpointObservations      = "%s/stations/%s/observations"        // base url, station id
+	templateEndpointLatestObservation = "%s/stations/%s/observations/latest" // base url, station id
 )
 
 func (c *Config) endpointOffices(id string) string {
@@ -45,6 +47,14 @@ func (c *Config) endpointOffices(id string) string {
 
 func (c *Config) endpointPoints(lat string, lon string) string {
 	return fmt.Sprintf(templateEndpointPoints, config.BaseURL, lat, lon)
+}
+
+func (c *Config) endpointObservations(stationID string) string {
+	return fmt.Sprintf(templateEndpointObservations, config.BaseURL, stationID)
+}
+
+func (c *Config) endpointLatestObservation(stationID string) string {
+	return fmt.Sprintf(templateEndpointLatestObservation, config.BaseURL, stationID)
 }
 
 func (c *Config) getUnitsQueryParam(prefix string) string {

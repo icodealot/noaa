@@ -60,6 +60,61 @@ type StationsResponse struct {
 	Stations []string `json:"observationStations"`
 }
 
+// ObservationCloudLayer holds the JSON values for a cloud layer within an
+// observation response.
+type ObservationCloudLayer struct {
+	Base   QuantitativeValue `json:"base"`
+	Amount string            `json:"amount"` // METAR sky cover code, e.g. CLR, FEW, SCT, BKN, OVC
+}
+
+// ObservationPresentWeather holds the JSON values for a weather phenomenon
+// within an observation response.
+type ObservationPresentWeather struct {
+	Intensity  string `json:"intensity"`
+	Modifier   string `json:"modifier"`
+	Weather    string `json:"weather"`
+	RawString  string `json:"rawString"`
+	InVicinity bool   `json:"inVicinity"`
+}
+
+// ObservationResponse holds the JSON values from /stations/<id>/observations/latest
+// and for each observation within an ObservationsResponse.
+type ObservationResponse struct {
+	ID                        string                      `json:"@id"`
+	Geometry                  string                      `json:"geometry"` // WKT, e.g. POINT(-87.75 41.78)
+	Elevation                 QuantitativeValue           `json:"elevation"`
+	Station                   string                      `json:"station"`
+	StationID                 string                      `json:"stationId"`
+	StationName               string                      `json:"stationName"`
+	Timestamp                 string                      `json:"timestamp"`
+	RawMessage                string                      `json:"rawMessage"`
+	TextDescription           string                      `json:"textDescription"`
+	Icon                      string                      `json:"icon"`
+	PresentWeather            []ObservationPresentWeather `json:"presentWeather"`
+	Temperature               QuantitativeValue           `json:"temperature"`
+	Dewpoint                  QuantitativeValue           `json:"dewpoint"`
+	WindDirection             QuantitativeValue           `json:"windDirection"`
+	WindSpeed                 QuantitativeValue           `json:"windSpeed"`
+	WindGust                  QuantitativeValue           `json:"windGust"`
+	BarometricPressure        QuantitativeValue           `json:"barometricPressure"`
+	SeaLevelPressure          QuantitativeValue           `json:"seaLevelPressure"`
+	Visibility                QuantitativeValue           `json:"visibility"`
+	MaxTemperatureLast24Hours QuantitativeValue           `json:"maxTemperatureLast24Hours"`
+	MinTemperatureLast24Hours QuantitativeValue           `json:"minTemperatureLast24Hours"`
+	PrecipitationLastHour     QuantitativeValue           `json:"precipitationLastHour"`
+	PrecipitationLast3Hours   QuantitativeValue           `json:"precipitationLast3Hours"`
+	PrecipitationLast6Hours   QuantitativeValue           `json:"precipitationLast6Hours"`
+	RelativeHumidity          QuantitativeValue           `json:"relativeHumidity"`
+	WindChill                 QuantitativeValue           `json:"windChill"`
+	HeatIndex                 QuantitativeValue           `json:"heatIndex"`
+	CloudLayers               []ObservationCloudLayer     `json:"cloudLayers"`
+}
+
+// ObservationsResponse holds the JSON values from /stations/<id>/observations
+type ObservationsResponse struct {
+	Observations []ObservationResponse `json:"@graph"`
+}
+
 // ForecastElevation holds the JSON values for a forecast response's elevation.
 type ForecastElevation struct {
 	Value float64 `json:"value"`

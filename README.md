@@ -37,6 +37,14 @@ noaa.GridpointForecast(lat string, lon string) (forecast *GridpointForecastRespo
 noaa.HourlyForecast(lat string, long string) (forecast *HourlyForecastResponse, err error) {
 ```
 
+```go
+noaa.Observations(stationID string) (observations *ObservationsResponse, err error) {
+```
+
+```go
+noaa.LatestObservation(stationID string) (observation *ObservationResponse, err error) {
+```
+
 For convenience, the ForecastResponse includes a reference to the PointsResponse
 obtained. In 2017 api.weather.gov was updated with a new REST API that requires
 multiple calls to obtain the relevant information for the coordinates given by
